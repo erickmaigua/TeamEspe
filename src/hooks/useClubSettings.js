@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { getPublicSettings } from '../firebase/services';
-import { COMPARSAS_EVENT, isValidHttpsUrl } from '../config/clubData';
+import { COMPARSAS_EVENT, isValidHttpsUrl, normalizeComparsasDate } from '../config/clubData';
 
 /**
  * Resolve public club & Comparsas settings from Firestore with static defaults.
@@ -30,7 +30,7 @@ export function useClubSettings() {
 
         setSettings({
           comparsasFormUrl: remoteUrl || (isValidHttpsUrl(COMPARSAS_EVENT.registrationFormUrl) ? COMPARSAS_EVENT.registrationFormUrl : ''),
-          comparsasDate: data.comparsasDate || COMPARSAS_EVENT.dateLabel,
+          comparsasDate: normalizeComparsasDate(data.comparsasDate),
           comparsasLocation: data.comparsasLocation || COMPARSAS_EVENT.campus,
           comparsasActive: data.comparsasActive !== undefined ? Boolean(data.comparsasActive) : true,
           loading: false,

@@ -14,7 +14,7 @@ describe('LandingPage — Club Team ESPE', () => {
   beforeEach(() => {
     mockUseClubSettings.mockReturnValue({
       comparsasFormUrl: '',
-      comparsasDate: 'Diciembre 2026',
+      comparsasDate: 'Miércoles 23 de diciembre de 2026 • 12:15',
       comparsasLocation: 'ESPE — Campus Santo Domingo',
       comparsasActive: true,
       loading: false,
@@ -38,7 +38,7 @@ describe('LandingPage — Club Team ESPE', () => {
     expect(
       screen.getByText(/XII Concurso Internacional de Robótica Robotronic, realizado en la ESPOCH/i)
     ).toBeInTheDocument();
-    expect(screen.getAllByText('Comparsas Fin de Año ESPE').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Concurso de Coreografías de Fin de Año').length).toBeGreaterThan(0);
     expect(screen.getByText('Convocatoria por Confirmar')).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /Ver Comparsas/i })).toHaveLength(2);
     expect(container.querySelectorAll('main > section')[1]).toHaveAttribute('id', 'comparsas');

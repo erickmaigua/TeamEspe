@@ -85,7 +85,7 @@ export const publicSettingsSchema = z.object({
   comparsasFormUrl: z.string()
     .trim()
     .refine(isSafeHttpsUrl, {
-      message: 'El enlace de Google Forms debe ser una URL válida con https://',
+      message: 'El enlace de registro debe ser una URL válida con https://',
     }),
   comparsasDate: safeString(120).optional(),
   comparsasLocation: safeString(120).optional(),

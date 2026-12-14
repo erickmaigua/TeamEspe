@@ -3,7 +3,7 @@ import ComparsasSection from '../components/ComparsasSection';
 
 export default function ComparsasPage() {
   return (
-    <PageShell title="Comparsas Fin de Año ESPE" showBack>
+    <PageShell title="Concurso de Coreografías de Fin de Año" showBack>
       <ComparsasSection isStandalonePage />
     </PageShell>
   );

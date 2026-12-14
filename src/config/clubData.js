@@ -30,39 +30,46 @@ export const CLUB_INFO = {
 export const COMPARSAS_EVENT = {
   id: 'comparsas-fin-de-ano-2026',
   badge: 'Evento Especial • Fin de Año 2026',
-  title: 'Comparsas Fin de Año ESPE',
+  title: 'Concurso de Coreografías de Fin de Año',
   organizer: 'Organizado por el Club Team ESPE',
   subtitle:
-    'Despidamos el año juntos con música, creatividad, color e integración estudiantil. Reúne a tu carrera, grupo de amigos o club y participa en las Comparsas de Fin de Año de la ESPE Santo Domingo.',
-  campus: 'ESPE — Campus Santo Domingo',
-  dateLabel: 'Diciembre 2026 (Por confirmar horario en canales oficiales)',
-  modality: 'Grupos, carreras, clubes y delegaciones estudiantiles',
+    'Convocatoria oficial para estudiantes de Biotecnología, Agropecuaria e ITIN.',
+  campus: 'Hall del Edificio Principal',
+  dateLabel: 'Miércoles 23 de diciembre de 2026 • 11:00 a. m.',
+  modality: 'Un equipo por carrera',
   // Configurable vía variable de entorno VITE_COMPARSAS_FORM_URL o desde el Panel de Administración (Firestore settings/public)
-  registrationFormUrl: (import.meta.env.VITE_COMPARSAS_FORM_URL || '').trim(),
+  registrationFormUrl: (
+    import.meta.env.VITE_COMPARSAS_FORM_URL ||
+    'https://docs.google.com/spreadsheets/d/1-ztn37Ltcvxi82epBHgSMNjtECphzDWdo2Hourv9gao/edit?gid=2045541942#gid=2045541942'
+  ).trim(),
   highlights: [
     {
-      title: 'Temática Libre y Creativa',
+      title: 'Equipos',
       description:
-        'Presentaciones con música, vestuario, coreografía o temática gamer/festiva para cerrar el año con energía.',
+        'Participa con un equipo de máximo 10 integrantes. Cada presentación tendrá una duración de 5 minutos.',
     },
     {
-      title: 'Integración Entre Carreras',
+      title: 'Música',
       description:
-        'Pueden participar delegaciones de cualquier carrera, nivel o agrupación estudiantil de la sede.',
+        'Cumbia, tecnocumbia, sanjuanito, saya, samba, mixes y otros ritmos sudamericanos.',
     },
     {
-      title: 'Registro Rápido Online',
+      title: 'Vestuario',
       description:
-        'Inscribe a tu comparsa completando el formulario oficial de Google Forms habilitado por el Club Team ESPE.',
+        'La vestimenta debe ser acorde al ritmo elegido.',
     },
-  ],
-  steps: [
-    'Arma tu comparsa o delegación junto a tus compañeros de carrera o amigos.',
-    'Designa un representante para completar los datos del grupo.',
-    'Ingresa al enlace oficial de Google Forms y envía la inscripción de tu comparsa.',
-    'Espera la confirmación e indicaciones logísticas por parte del Club Team ESPE.',
   ],
 };
+
+export function normalizeComparsasDate(value) {
+  const date = typeof value === 'string' ? value.trim() : '';
+  if (!date) return COMPARSAS_EVENT.dateLabel;
+
+  return date
+    .replace(/\b12\s*:\s*15(?:\s*(?:[ap]\.?\s*m\.?|[ap]m))?/gi, '11:00')
+    .replace(/\b11\s*:\s*00(?:\s*(?:[ap]\.?\s*m\.?|[ap]m))?/gi, '11:00')
+    .replace(/11\s*:\s*00(?!\s*[ap]\.?\s*m\.?)/i, '11:00 a. m.');
+}
 
 export const DISCIPLINES = [
   { id: 'clash-royale', name: 'Clash Royale', slug: 'clash-royale', mode: '1v1', active: true, color: '#f59e0b' },

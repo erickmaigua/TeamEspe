@@ -6,12 +6,14 @@ import {
   MapPin,
   Users,
   ExternalLink,
-  CheckCircle2,
   Copy,
   Check,
   ArrowRight,
+  Trophy,
+  Music2,
+  Clock3,
 } from 'lucide-react';
-import { COMPARSAS_EVENT, isValidHttpsUrl } from '../config/clubData';
+import { COMPARSAS_EVENT, isValidHttpsUrl, normalizeComparsasDate } from '../config/clubData';
 import { useClubSettings } from '../hooks/useClubSettings';
 import HudCard from './ui/HudCard';
 import DiagonalButton from './ui/DiagonalButton';
@@ -68,7 +70,7 @@ export default function ComparsasSection({ isStandalonePage = false }) {
           </p>
         </div>
 
-        {/* Main 2-column Event Card + Google Forms Registration Box */}
+        {/* Main 2-column Event Card + Official Registration Box */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left: Event Details & Steps */}
           <div className="lg:col-span-7 flex flex-col gap-6">
@@ -78,7 +80,7 @@ export default function ComparsasSection({ isStandalonePage = false }) {
                   <Calendar size={16} />
                   <span className="text-xs font-bold uppercase tracking-wider">Fecha</span>
                 </div>
-                <p className="text-sm font-semibold text-hud-text">{comparsasDate}</p>
+                <p className="text-sm font-semibold text-hud-text">{normalizeComparsasDate(comparsasDate)}</p>
               </HudCard>
 
               <HudCard className="!p-4">
@@ -101,7 +103,7 @@ export default function ComparsasSection({ isStandalonePage = false }) {
             <HudCard clip="diagonal" className="flex-1">
               <h3 className="text-lg font-bold uppercase tracking-wider text-hud-text mb-4 flex items-center gap-2">
                 <Sparkles size={18} className="text-hud-gold" />
-                ¿Qué incluye la jornada?
+                Bases del concurso
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                 {COMPARSAS_EVENT.highlights.map((item) => (
@@ -114,25 +116,46 @@ export default function ComparsasSection({ isStandalonePage = false }) {
                 ))}
               </div>
 
-              <div className="border-t border-hud-border pt-4">
-                <h4 className="text-xs font-bold uppercase tracking-widest text-hud-text-secondary mb-3">
-                  Pasos para inscribir tu comparsa
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {COMPARSAS_EVENT.steps.map((step, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 text-sm text-hud-text-secondary">
-                      <span className="text-xs font-mono font-bold text-hud-gold bg-hud-gold/10 border border-hud-gold/30 px-2 py-0.5 shrink-0">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <span>{step}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </HudCard>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <HudCard className="!p-4">
+                <div className="flex items-center gap-2 text-hud-gold mb-3">
+                  <Clock3 size={16} />
+                  <span className="text-xs font-bold uppercase tracking-wider">Cronograma</span>
+                </div>
+                <ul className="space-y-2 text-xs text-hud-text-secondary leading-relaxed">
+                  <li><strong className="text-hud-text">Cierre de inscripciones:</strong> miércoles 16 de diciembre de 2026.</li>
+                  <li><strong className="text-hud-text">Entrega de pista:</strong> un día antes del evento.</li>
+                  <li><strong className="text-hud-text">Presentación:</strong> miércoles 23 de diciembre de 2026 a las 11:00 a. m.</li>
+                </ul>
+              </HudCard>
+
+              <HudCard className="!p-4">
+                <div className="flex items-center gap-2 text-hud-accent mb-3">
+                  <Music2 size={16} />
+                  <span className="text-xs font-bold uppercase tracking-wider">Evaluación</span>
+                </div>
+                <ul className="space-y-2 text-xs text-hud-text-secondary leading-relaxed">
+                  <li><strong className="text-hud-text">Expresión y energía:</strong> 40%</li>
+                  <li><strong className="text-hud-text">Coordinación:</strong> 30%</li>
+                  <li><strong className="text-hud-text">Creatividad y vestuario:</strong> 30%</li>
+                </ul>
+              </HudCard>
+
+              <HudCard className="!p-4">
+                <div className="flex items-center gap-2 text-hud-gold mb-3">
+                  <Trophy size={16} />
+                  <span className="text-xs font-bold uppercase tracking-wider">Premios</span>
+                </div>
+                <p className="text-xs text-hud-text-secondary leading-relaxed">
+                  Gran reconocimiento para el equipo ganador y premio especial al mejor desempeño.
+                </p>
+              </HudCard>
+            </div>
           </div>
 
-          {/* Right: Official Google Forms Registration CTA */}
+          {/* Right: Official registration CTA */}
           <div className="lg:col-span-5 flex">
             <HudCard variant="gold" clip="both" className="w-full flex flex-col justify-between relative">
               <div>
@@ -155,31 +178,33 @@ export default function ComparsasSection({ isStandalonePage = false }) {
                         ? 'Convocatoria por Confirmar'
                         : 'Convocatoria Cerrada'}
                   </span>
-                  <span className="text-xs font-mono text-hud-gold uppercase">Google Forms</span>
+                  <span className="text-xs font-mono text-hud-gold uppercase">Inscripción Oficial</span>
                 </div>
 
                 <h3 className="text-2xl font-black uppercase tracking-tight text-hud-text mb-3">
-                  Registro de Comparsas
+                  ¡Registra al equipo que representará a tu carrera!
                 </h3>
 
                 <p className="text-sm text-hud-text-secondary leading-relaxed mb-6">
-                  Para participar en las <strong className="text-hud-text">Comparsas Fin de Año ESPE</strong> organizadas por el <strong className="text-hud-text">Club Team ESPE</strong>, registra a tu grupo, carrera o delegación en el formulario oficial de Google Forms.
+                  Forma a tu equipo y registra a los participantes que representarán a tu carrera en el <strong className="text-hud-text">Concurso de Coreografías de Fin de Año ESPE</strong>.
                 </p>
 
-                <ul className="space-y-2.5 text-sm text-hud-text-secondary mb-8">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-hud-gold shrink-0" />
-                    <span>Formulario único por comparsa o equipo participante</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-hud-gold shrink-0" />
-                    <span>Incluye datos del representante, carrera y temática</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 size={16} className="text-hud-gold shrink-0" />
-                    <span>Coordinación directa con la directiva del Club Team ESPE</span>
-                  </li>
-                </ul>
+                <a
+                  href={hasValidFormUrl ? comparsasFormUrl : COMPARSAS_EVENT.registrationFormUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Abrir el registro del concurso mediante código QR"
+                  className="mx-auto mb-6 block w-fit rounded-sm border border-hud-gold/40 bg-white p-2 transition-transform hover:scale-[1.02]"
+                >
+                  <img
+                    src="/qr-inscripcion-comparsas.jpeg"
+                    alt="Código QR para la inscripción al Concurso de Coreografías de Fin de Año"
+                    className="h-44 w-44 object-contain sm:h-52 sm:w-52"
+                  />
+                </a>
+                <p className="mb-6 text-center text-xs font-bold uppercase tracking-widest text-hud-gold">
+                  Escanea el QR y registra a tu equipo
+                </p>
               </div>
 
               <div className="space-y-3">
@@ -189,7 +214,7 @@ export default function ComparsasSection({ isStandalonePage = false }) {
                       href={comparsasFormUrl}
                       className="w-full flex items-center justify-center gap-2 !bg-hud-gold hover:!bg-yellow-500 !text-black"
                     >
-                      Registrarme en Google Forms
+                      Registrar mi equipo
                       <ExternalLink size={16} />
                     </DiagonalButton>
 
@@ -209,12 +234,12 @@ export default function ComparsasSection({ isStandalonePage = false }) {
                   <div className="bg-hud-bg border border-hud-gold/40 p-4 text-sm space-y-3">
                     <p className="font-bold text-hud-gold">
                       {comparsasActive
-                        ? 'Enlace de Google Forms pendiente de publicación'
-                        : 'El registro en Google Forms se encuentra cerrado actualmente.'}
+                        ? 'Enlace de registro pendiente de publicación'
+                        : 'El registro se encuentra cerrado actualmente.'}
                     </p>
                     <p className="text-xs text-hud-text-secondary leading-relaxed">
                       {comparsasActive
-                        ? 'El Club Team ESPE está ultimando el formulario oficial de inscripción. Si eres administrador del club, puedes pegar el enlace de Google Forms ahora mismo desde el Panel de Administración.'
+                        ? 'El Club Team ESPE está ultimando el registro oficial. Si eres administrador del club, puedes pegar el enlace de inscripción desde el Panel de Administración.'
                         : 'Mantente atento a las novedades del Club Team ESPE para próximas convocatorias.'}
                     </p>
                   </div>

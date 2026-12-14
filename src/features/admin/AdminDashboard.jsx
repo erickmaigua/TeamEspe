@@ -3,7 +3,7 @@ import { collection, getCountFromServer, query, where, getDocs } from 'firebase/
 import { db } from '../../firebase/client';
 import { getPublicSettings, savePublicSettings } from '../../firebase/services';
 import { publicSettingsSchema } from '../../schemas';
-import { COMPARSAS_EVENT } from '../../config/clubData';
+import { COMPARSAS_EVENT, normalizeComparsasDate } from '../../config/clubData';
 import { Users, DollarSign, Trophy, Layout, CreditCard, Sparkles, Save, ExternalLink } from 'lucide-react';
 import HudCard from '../../components/ui/HudCard';
 import StatCard from '../../components/ui/StatCard';
@@ -84,7 +84,7 @@ export default function AdminDashboard() {
         if (remote) {
           setEventConfig({
             comparsasFormUrl: remote.comparsasFormUrl ?? COMPARSAS_EVENT.registrationFormUrl ?? '',
-            comparsasDate: remote.comparsasDate || COMPARSAS_EVENT.dateLabel,
+            comparsasDate: normalizeComparsasDate(remote.comparsasDate),
             comparsasLocation: remote.comparsasLocation || COMPARSAS_EVENT.campus,
             comparsasActive: remote.comparsasActive !== undefined ? Boolean(remote.comparsasActive) : true,
           });
@@ -186,7 +186,7 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      {/* Club Event Configuration (Comparsas Google Form URL) */}
+      {/* Club Event Configuration (Comparsas registration URL) */}
       <HudCard variant="gold">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
@@ -195,10 +195,10 @@ export default function AdminDashboard() {
             </div>
             <div>
               <h3 className="text-lg font-bold text-gray-100">
-                Comparsas Fin de Año ESPE — Enlace de Registro
+                Concurso de Coreografías — Enlace de Registro
               </h3>
               <p className="text-xs text-gray-400">
-                Actualiza aquí el enlace oficial de Google Forms y los detalles visibles en la página del club.
+                Actualiza aquí el enlace oficial de inscripción y los detalles visibles en la página del club.
               </p>
             </div>
           </div>
@@ -223,7 +223,7 @@ export default function AdminDashboard() {
         <form onSubmit={handleSaveConfig} className="space-y-4">
           <div>
             <label htmlFor="comparsasFormUrl" className="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-1.5">
-              Enlace de Google Forms (https://...)
+              Enlace oficial de registro (https://...)
             </label>
             <input
               id="comparsasFormUrl"
@@ -245,7 +245,7 @@ export default function AdminDashboard() {
                 type="text"
                 value={eventConfig.comparsasDate}
                 onChange={(e) => setEventConfig((prev) => ({ ...prev, comparsasDate: e.target.value }))}
-                placeholder="Ej: 18 de Diciembre 2026 • 15:00"
+                placeholder="Ej: 23 de diciembre de 2026 • 11:00"
                 className="w-full bg-hud-bg border border-hud-border text-gray-100 px-3 py-2.5 text-sm focus:outline-none focus:border-hud-gold transition-colors"
               />
             </div>
