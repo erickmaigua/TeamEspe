@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { userProfileSchema, registrationSchema, paymentApprovalSchema, matchResultSchema } from '../src/schemas';
+import { userProfileSchema, registrationSchema, paymentApprovalSchema, matchResultSchema, publicSettingsSchema } from '../src/schemas';
 
 describe('userProfileSchema', () => {
   it('validates valid profile', () => {
@@ -84,6 +84,42 @@ describe('matchResultSchema', () => {
       playerAScore: -1,
       playerBScore: 0,
       status: 'finished',
+    });
+    expect(result.success).toBe(false);
+  });
+});
+
+describe('publicSettingsSchema', () => {
+  it('accepts valid HTTPS Google Forms URL', () => {
+    const result = publicSettingsSchema.safeParse({
+      comparsasFormUrl: 'https://docs.google.com/forms/d/e/test/viewform',
+      comparsasDate: '18 de Diciembre 2026',
+      comparsasLocation: 'ESPE Santo Domingo',
+      comparsasActive: true,
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts empty form URL when pending', () => {
+    const result = publicSettingsSchema.safeParse({
+      comparsasFormUrl: '',
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects insecure javascript: or http: URLs', () => {
+    expect(
+      publicSettingsSchema.safeParse({ comparsasFormUrl: 'javascript:alert(1)' }).success
+    ).toBe(false);
+    expect(
+      publicSettingsSchema.safeParse({ comparsasFormUrl: 'http://docs.google.com/forms/1' }).success
+    ).toBe(false);
+  });
+
+  it('rejects unknown fields due to strict mode', () => {
+    const result = publicSettingsSchema.safeParse({
+      comparsasFormUrl: '',
+      malicious: true,
     });
     expect(result.success).toBe(false);
   });

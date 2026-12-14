@@ -5,27 +5,18 @@ import { db } from '../../firebase/client';
 import { uploadPaymentReceipt } from '../../firebase/services';
 import { useAuth } from '../auth/useAuth';
 import { registrationSchema } from '../../schemas';
+import { DISCIPLINES, TOURNAMENT_DEADLINE_ISO } from '../../config/clubData';
 import HudCard from '../../components/ui/HudCard';
 import StatusBadge from '../../components/ui/StatusBadge';
 import DiagonalButton from '../../components/ui/DiagonalButton';
 import SectionTitle from '../../components/ui/SectionTitle';
-
-const DISCIPLINES = [
-  { id: 'clash-royale', name: 'Clash Royale', mode: '1v1', active: true },
-  { id: 'fortnite', name: 'Fortnite', mode: 'Solo', active: true },
-  { id: 'minecraft', name: 'Minecraft', mode: '1v1', active: true },
-  { id: 'league-of-legends', name: 'League of Legends', mode: '5v5', active: true },
-  { id: 'dragon-ball', name: 'Dragon Ball Sparking Zero', mode: '1v1', active: true },
-  { id: 'fifa-26', name: 'FIFA 26', mode: '1v1', active: true },
-  { id: 'mortal-kombat', name: 'Mortal Kombat', mode: '1v1', active: true },
-];
 
 const COST_PER_DISCIPLINE = 2.0;
 
 export default function RegistrationsPanel() {
   const { user } = useAuth();
   
-  const deadline = new Date('2026-07-16T13:30:00-05:00');
+  const deadline = new Date(TOURNAMENT_DEADLINE_ISO);
   const isClosed = new Date() > deadline;
 
   const [registrations, setRegistrations] = useState([]);
@@ -37,19 +28,22 @@ export default function RegistrationsPanel() {
   const [formErrors, setFormErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [showPaymentInfo, setShowPaymentInfo] = useState(false);
-  const [submitMessage, setSubmitMessage] = useState('');
+  const [submitStatus, setSubmitStatus] = useState({ type: '', text: '' });
   const [receiptFile, setReceiptFile] = useState(null);
 
   useEffect(() => {
     if (!user) return;
     const q = query(collection(db, 'registrations'), where('userId', '==', user.uid));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-        // Format the date for the table. It might be a Timestamp.
-        createdAt: doc.data().createdAt?.toDate().toISOString().split('T')[0] || new Date().toISOString().split('T')[0]
-      }));
+      const data = snapshot.docs.map(docSnap => {
+        const raw = docSnap.data();
+        const dateValue = raw.createdAt?.toDate?.();
+        return {
+          id: docSnap.id,
+          ...raw,
+          createdAt: dateValue ? dateValue.toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+        };
+      });
       setRegistrations(data);
     });
     return () => unsubscribe();
@@ -59,7 +53,7 @@ export default function RegistrationsPanel() {
     e.preventDefault();
     try {
       setFormErrors({});
-      setSubmitMessage('');
+      setSubmitStatus({ type: '', text: '' });
 
       const discipline = DISCIPLINES.find((d) => d.id === selectedDiscipline);
       const isLol = selectedDiscipline === 'league-of-legends';
@@ -81,13 +75,13 @@ export default function RegistrationsPanel() {
           fieldErrors[field] = issue.message;
         }
         setFormErrors(fieldErrors);
-        setSubmitMessage('Por favor, corrige los errores en rojo antes de continuar.');
+        setSubmitStatus({ type: 'error', text: 'Por favor, corrige los errores en rojo antes de continuar.' });
         return;
       }
 
       if (!receiptFile) {
         setFormErrors({ receiptFile: 'Por favor, adjunte su comprobante de pago.' });
-        setSubmitMessage('Por favor, adjunte su comprobante de pago.');
+        setSubmitStatus({ type: 'error', text: 'Por favor, adjunte su comprobante de pago.' });
         return;
       }
 
@@ -95,25 +89,22 @@ export default function RegistrationsPanel() {
       const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'application/pdf'];
       if (!allowedTypes.includes(receiptFile.type)) {
         setFormErrors({ receiptFile: 'Solo se permiten imágenes (JPG, PNG, GIF, WEBP) o PDF.' });
-        setSubmitMessage('Tipo de archivo no permitido.');
+        setSubmitStatus({ type: 'error', text: 'Tipo de archivo no permitido.' });
         return;
       }
       const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
       if (receiptFile.size > MAX_SIZE) {
         setFormErrors({ receiptFile: 'El archivo no puede superar los 5 MB.' });
-        setSubmitMessage('El archivo es demasiado grande.');
+        setSubmitStatus({ type: 'error', text: 'El archivo es demasiado grande.' });
         return;
       }
 
-      // Use a deterministic document ID to prevent duplicate registrations at the DB level.
-      // Even if the client-side check is bypassed, Firestore will reject a second setDoc
-      // with the same ID (or overwrite, which is also safe since we keep paymentStatus: pending).
       const registrationDocId = `${user.uid}_${selectedDiscipline}`;
       const alreadyRegistered = registrations.some(
         (r) => r.disciplineId === selectedDiscipline
       );
       if (alreadyRegistered) {
-        setSubmitMessage('Ya estás inscrito en esta disciplina.');
+        setSubmitStatus({ type: 'error', text: 'Ya estás inscrito en esta disciplina.' });
         return;
       }
 
@@ -140,12 +131,13 @@ export default function RegistrationsPanel() {
       setPlayerNick('');
       setTeamName('');
       setTeamMembers(['', '', '', '']);
+      setLolRegistrationType('team');
       setReceiptFile(null);
       setShowPaymentInfo(true);
-      setSubmitMessage('Inscripcion registrada exitosamente.');
+      setSubmitStatus({ type: 'success', text: 'Inscripción registrada exitosamente.' });
     } catch (error) {
       console.error(error);
-      setSubmitMessage('Error al procesar tu inscripción. Inténtalo de nuevo.');
+      setSubmitStatus({ type: 'error', text: 'Error al procesar tu inscripción. Inténtalo de nuevo.' });
     } finally {
       setSubmitting(false);
     }
@@ -154,6 +146,8 @@ export default function RegistrationsPanel() {
   function handleFileChange(e) {
     if (e.target.files && e.target.files[0]) {
       setReceiptFile(e.target.files[0]);
+      setFormErrors((prev) => ({ ...prev, receiptFile: undefined }));
+      setSubmitStatus({ type: '', text: '' });
     }
   }
 
@@ -222,15 +216,15 @@ export default function RegistrationsPanel() {
         </h3>
         
         {/* Submit Message */}
-        {submitMessage && (
+        {submitStatus.text && (
           <div
             className={`mb-4 p-3 border text-sm ${
-              submitMessage.includes('Error') || submitMessage.includes('Ya estas') || submitMessage.includes('Por favor')
+              submitStatus.type === 'error'
                 ? 'border-red-500/50 bg-red-500/10 text-red-400'
                 : 'border-green-500/50 bg-green-500/10 text-green-400'
             }`}
           >
-            {submitMessage}
+            {submitStatus.text}
           </div>
         )}
 

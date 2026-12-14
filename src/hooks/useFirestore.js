@@ -22,6 +22,7 @@ export function useCollection(collectionName, queryConstraints = []) {
 
   useEffect(() => {
     if (!collectionName) {
+      setData([]);
       setLoading(false);
       return;
     }

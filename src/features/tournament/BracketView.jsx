@@ -1,20 +1,12 @@
-import { useState } from 'react';
-import { Swords, Loader2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Swords, Loader2, Calendar } from 'lucide-react';
 import HudCard from '../../components/ui/HudCard';
 import StatusBadge from '../../components/ui/StatusBadge';
 import GameBadge from '../../components/ui/GameBadge';
 import { useCollection } from '../../hooks/useFirestore';
 import { where } from 'firebase/firestore';
-
-const DISCIPLINES = [
-  { id: 'clash-royale', name: 'Clash Royale', slug: 'clash-royale' },
-  { id: 'fortnite', name: 'Fortnite', slug: 'fortnite' },
-  { id: 'minecraft', name: 'Minecraft', slug: 'minecraft' },
-  { id: 'league-of-legends', name: 'League of Legends', slug: 'league-of-legends' },
-  { id: 'dragon-ball', name: 'Dragon Ball Sparking Zero', slug: 'dragon-ball' },
-  { id: 'fifa-26', name: 'FIFA 26', slug: 'fifa-26' },
-  { id: 'mortal-kombat', name: 'Mortal Kombat', slug: 'mortal-kombat' },
-];
+import { DISCIPLINES } from '../../config/clubData';
 
 const ROUND_COLORS = [
   'border-l-blue-500',
@@ -24,11 +16,29 @@ const ROUND_COLORS = [
 ];
 
 export default function BracketView() {
-  const [selectedDiscipline, setSelectedDiscipline] = useState('clash-royale');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialParam = searchParams.get('discipline');
+  const validInitial = DISCIPLINES.some((d) => d.id === initialParam)
+    ? initialParam
+    : 'clash-royale';
+
+  const [selectedDiscipline, setSelectedDiscipline] = useState(validInitial);
+
+  useEffect(() => {
+    const param = searchParams.get('discipline');
+    if (param && DISCIPLINES.some((d) => d.id === param)) {
+      setSelectedDiscipline(param);
+    }
+  }, [searchParams]);
+
+  const handleSelectDiscipline = (id) => {
+    setSelectedDiscipline(id);
+    setSearchParams({ discipline: id }, { replace: true });
+  };
 
   // Real-time listener for matches of the selected discipline
   const { data: dbMatches, loading } = useCollection('matches', [
-    where('disciplineId', '==', selectedDiscipline)
+    where('disciplineId', '==', selectedDiscipline),
   ]);
 
   // Sort matches locally to ensure proper bracket tree rendering
@@ -41,16 +51,18 @@ export default function BracketView() {
   const discipline = DISCIPLINES.find((d) => d.id === selectedDiscipline);
 
   function getRoundLabel(round, totalRounds) {
-    if (round === totalRounds) return 'Final';
-    if (round === totalRounds - 1) return 'Semifinal';
+    if (totalRounds > 1 && round === totalRounds) return 'Final';
+    if (totalRounds > 2 && round === totalRounds - 1) return 'Semifinal';
     return `Ronda ${round}`;
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 mb-6">
-        <Swords className="w-6 h-6 text-red-500" />
-        <h1 className="text-2xl font-bold text-gray-100">Brackets del Torneo</h1>
+      <div className="flex items-center gap-3 mb-2">
+        <Swords className="w-5 h-5 text-red-500" />
+        <p className="text-sm text-hud-text-secondary">
+          Selecciona una disciplina para ver las llaves y resultados en tiempo real.
+        </p>
       </div>
 
       {/* Discipline Selector */}
@@ -59,8 +71,8 @@ export default function BracketView() {
           {DISCIPLINES.map((d) => (
             <button
               key={d.id}
-              onClick={() => setSelectedDiscipline(d.id)}
-              className={`px-4 py-2 text-sm border transition-colors ${
+              onClick={() => handleSelectDiscipline(d.id)}
+              className={`px-4 py-2 text-sm border transition-colors cursor-pointer ${
                 selectedDiscipline === d.id
                   ? 'bg-red-500/20 border-red-500 text-red-400'
                   : 'bg-gray-800/50 border-gray-700 text-gray-400 hover:border-gray-500'
@@ -75,7 +87,7 @@ export default function BracketView() {
       {/* Discipline Badge */}
       {discipline && (
         <div className="mb-4">
-          <GameBadge name={discipline.name} />
+          <GameBadge name={discipline.name} slug={discipline.slug} />
         </div>
       )}
 
@@ -103,6 +115,12 @@ export default function BracketView() {
                           </span>
                           <StatusBadge status={match.status} />
                         </div>
+                        {match.scheduledTime && (
+                          <div className="mb-2 flex items-center gap-1.5 text-xs text-yellow-400 bg-yellow-400/10 px-2 py-0.5 rounded w-fit">
+                            <Calendar className="w-3 h-3" />
+                            <span>{new Date(match.scheduledTime).toLocaleString('es-EC')}</span>
+                          </div>
+                        )}
                         <div className="space-y-1">
                           <div
                             className={`flex justify-between items-center px-2 py-1 text-sm ${

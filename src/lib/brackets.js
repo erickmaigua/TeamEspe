@@ -44,20 +44,7 @@ export function nextPowerOf2(n) {
  *   { matchIndex, round, bracketPosition, playerA, playerB, winnerId, status }
  */
 export function generateBracket(players) {
-  if (!Array.isArray(players) || players.length === 0) return [];
-  if (players.length === 1) {
-    return [
-      {
-        matchIndex: 0,
-        round: 1,
-        bracketPosition: 0,
-        playerA: players[0],
-        playerB: null,
-        winnerId: players[0].id,
-        status: 'walkover',
-      },
-    ];
-  }
+  if (!Array.isArray(players) || players.length < 2) return [];
 
   const shuffled = shuffleArray(players);
   const size = nextPowerOf2(shuffled.length);
@@ -105,6 +92,8 @@ export function generateBracket(players) {
       bracketPosition: i,
       playerA: finalPlayerA,
       playerB: finalPlayerB,
+      playerAId: finalPlayerA?.id ?? null,
+      playerBId: finalPlayerB?.id ?? null,
       winnerId: hasBye ? realPlayer.id : null,
       status: hasBye ? 'walkover' : 'scheduled',
     };
@@ -130,8 +119,10 @@ export function generateBracket(players) {
         matchIndex,
         round,
         bracketPosition: i / 2,
-        playerA: playerA,
-        playerB: playerB,
+        playerA,
+        playerB,
+        playerAId: playerA?.id ?? null,
+        playerBId: playerB?.id ?? null,
         winnerId: null,
         status: 'scheduled',
       };
@@ -169,14 +160,16 @@ function resolveAdvancingPlayer(sourceMatch, allPlayers) {
  * slot of the next-round match.
  *
  * @param {object[]} matches - Current array of match objects.
- * @param {number} matchId - The matchIndex of the completed match.
+ * @param {number|string} matchId - The match `id` or `matchIndex` of the completed match.
  * @param {string} winnerId - The ID of the winning player.
  * @returns {object[]} Updated array of match objects.
  */
 export function advanceWinner(matches, matchId, winnerId) {
   const updated = matches.map((m) => ({ ...m }));
 
-  const current = updated.find((m) => m.matchIndex === matchId);
+  const current = updated.find(
+    (m) => m.id === matchId || m.matchIndex === matchId
+  );
   if (!current) return updated;
 
   current.winnerId = winnerId;
@@ -188,6 +181,9 @@ export function advanceWinner(matches, matchId, winnerId) {
       : null) ||
     (current.playerB && current.playerB.id === winnerId
       ? current.playerB
+      : null) ||
+    (current.playerAId === winnerId || current.playerBId === winnerId
+      ? { id: winnerId }
       : null);
 
   // Find the next-round match this winner should advance to
@@ -202,8 +198,10 @@ export function advanceWinner(matches, matchId, winnerId) {
     // even (goes to playerA) or odd (goes to playerB).
     if (current.bracketPosition % 2 === 0) {
       nextMatch.playerA = winnerPlayer;
+      nextMatch.playerAId = winnerPlayer.id ?? winnerId;
     } else {
       nextMatch.playerB = winnerPlayer;
+      nextMatch.playerBId = winnerPlayer.id ?? winnerId;
     }
   }
 

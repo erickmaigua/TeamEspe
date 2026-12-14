@@ -4,20 +4,10 @@ import { Check, X, Filter, Search, FileText, Trash2 } from 'lucide-react';
 import { updatePaymentStatus, createTreasuryEntry, deleteRegistration } from '../../firebase/services';
 import { useAuth } from '../auth/useAuth';
 import { db } from '../../firebase/client';
+import { DISCIPLINES } from '../../config/clubData';
 import HudCard from '../../components/ui/HudCard';
 import StatusBadge from '../../components/ui/StatusBadge';
-import DiagonalButton from '../../components/ui/DiagonalButton';
 import SectionTitle from '../../components/ui/SectionTitle';
-
-const DISCIPLINES = [
-  { id: 'clash-royale', name: 'Clash Royale' },
-  { id: 'fortnite', name: 'Fortnite' },
-  { id: 'minecraft', name: 'Minecraft' },
-  { id: 'league-of-legends', name: 'League of Legends' },
-  { id: 'dragon-ball', name: 'Dragon Ball Sparking Zero' },
-  { id: 'fifa-26', name: 'FIFA 26' },
-  { id: 'mortal-kombat', name: 'Mortal Kombat' },
-];
 
 export default function PaymentsManager() {
   const { user } = useAuth();
@@ -26,7 +16,7 @@ export default function PaymentsManager() {
   const [filterStatus, setFilterStatus] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [processing, setProcessing] = useState(null);
-  const [message, setMessage] = useState('');
+  const [statusMsg, setStatusMsg] = useState({ type: '', text: '' });
 
   useEffect(() => {
     const q = query(collection(db, 'registrations'), orderBy('createdAt', 'desc'));
@@ -56,18 +46,16 @@ export default function PaymentsManager() {
   });
 
   async function handleAction(registrationId, action) {
-    setMessage('');
+    setStatusMsg({ type: '', text: '' });
     const reg = registrations.find((r) => r.id === registrationId);
-    if (!reg || !user) return;
+    if (!reg || !user || (reg.paymentStatus && reg.paymentStatus !== 'pending')) return;
 
     const newStatus = action === 'approve' ? 'approved' : 'rejected';
 
     setProcessing(registrationId);
     try {
-      // Use the service function that includes Zod validation and sanitization
       await updatePaymentStatus(registrationId, newStatus, user.uid);
 
-      // If approved, create a treasury entry through the service layer
       if (newStatus === 'approved') {
         await createTreasuryEntry({
           registrationId,
@@ -80,14 +68,16 @@ export default function PaymentsManager() {
         });
       }
 
-      setMessage(
-        newStatus === 'approved'
-          ? `Pago de ${reg.playerNick} aprobado correctamente.`
-          : `Pago de ${reg.playerNick} rechazado.`
-      );
+      setStatusMsg({
+        type: 'success',
+        text:
+          newStatus === 'approved'
+            ? `Pago de ${reg.playerNick} aprobado correctamente.`
+            : `Pago de ${reg.playerNick} rechazado.`,
+      });
     } catch (err) {
       console.error('Error updating payment status:', err);
-      setMessage('Error al actualizar el estado del pago.');
+      setStatusMsg({ type: 'error', text: 'Error al actualizar el estado del pago.' });
     } finally {
       setProcessing(null);
     }
@@ -97,35 +87,34 @@ export default function PaymentsManager() {
     if (!window.confirm('¿Estás seguro de que deseas eliminar este registro por completo? Esto eliminará la inscripción y el registro en tesorería asociado. Esta acción no se puede deshacer.')) {
       return;
     }
-    
-    setMessage('');
+
+    setStatusMsg({ type: '', text: '' });
     setProcessing(registrationId);
     try {
       await deleteRegistration(registrationId);
-      // Actualizamos estado local
       setRegistrations((prev) => prev.filter((r) => r.id !== registrationId));
-      setMessage('Registro eliminado correctamente.');
+      setStatusMsg({ type: 'success', text: 'Registro eliminado correctamente.' });
     } catch (err) {
       console.error(err);
-      setMessage('Error al eliminar el registro.');
+      setStatusMsg({ type: 'error', text: 'Error al eliminar el registro.' });
     } finally {
       setProcessing(null);
     }
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 p-4 md:p-8">
-      <SectionTitle>Gestion de Pagos</SectionTitle>
+    <div className="space-y-6 text-gray-100">
+      <SectionTitle>Gestión de Pagos</SectionTitle>
 
-      {message && (
+      {statusMsg.text && (
         <div
           className={`mb-4 p-3 border text-sm ${
-            message.includes('Error')
+            statusMsg.type === 'error'
               ? 'border-red-500/50 bg-red-500/10 text-red-400'
               : 'border-green-500/50 bg-green-500/10 text-green-400'
           }`}
         >
-          {message}
+          {statusMsg.text}
         </div>
       )}
 

@@ -1,12 +1,12 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-hud-bg: #111111;
-  --color-hud-surface: #1a1a1a;
-  --color-hud-border: #2a2a2a;
-  --color-hud-accent: #E3002B;
-  --color-hud-accent-hover: #ff1a3d;
-  --color-hud-gold: #D4A843;
+  --color-hud-bg: #07111c;
+  --color-hud-surface: #0b1c2b;
+  --color-hud-border: #1e3448;
+  --color-hud-accent: #38bdf8;
+  --color-hud-accent-hover: #7dd3fc;
+  --color-hud-gold: #7dd3fc;
   --color-hud-success: #22c55e;
   --color-hud-error: #ef4444;
   --color-hud-warning: #eab308;
@@ -35,18 +35,31 @@
     width: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #111111;
+    background: #07111c;
   }
   ::-webkit-scrollbar-thumb {
-    background: #333;
+    background: #1e3448;
     border-radius: 3px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #E3002B;
+    background: #38bdf8;
   }
 }
 
 @layer utilities {
+  .club-home::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url('/team-espe-logo.png');
+    background-position: center 45%;
+    background-repeat: no-repeat;
+    background-size: min(72vw, 42rem);
+    opacity: 0.045;
+  }
+
   .clip-diagonal {
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
   }
@@ -64,11 +77,11 @@
   }
 
   .hud-glow {
-    box-shadow: 0 0 15px rgba(227, 0, 43, 0.3), inset 0 0 15px rgba(227, 0, 43, 0.05);
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.3), inset 0 0 15px rgba(56, 189, 248, 0.05);
   }
 
   .hud-glow-gold {
-    box-shadow: 0 0 15px rgba(212, 168, 67, 0.3), inset 0 0 15px rgba(212, 168, 67, 0.05);
+    box-shadow: 0 0 15px rgba(125, 211, 252, 0.3), inset 0 0 15px rgba(125, 211, 252, 0.05);
   }
 
   .animate-scan {
@@ -85,7 +98,7 @@
   }
 
   @keyframes pulse-red {
-    0%, 100% { box-shadow: 0 0 5px rgba(227, 0, 43, 0.3); }
-    50% { box-shadow: 0 0 20px rgba(227, 0, 43, 0.6); }
+    0%, 100% { box-shadow: 0 0 5px rgba(56, 189, 248, 0.3); }
+    50% { box-shadow: 0 0 20px rgba(56, 189, 248, 0.6); }
   }
 }

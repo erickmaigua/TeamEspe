@@ -1,17 +1,22 @@
-import { Swords, Clock, Trophy, Calendar } from 'lucide-react';
+import { Swords, Clock, Trophy, Calendar, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../auth/useAuth';
 import { useState, useEffect } from 'react';
 import { getMatchesByUser } from '../../firebase/services';
+import { getDisciplineById } from '../../config/clubData';
 import HudCard from '../../components/ui/HudCard';
 import StatusBadge from '../../components/ui/StatusBadge';
+import GameBadge from '../../components/ui/GameBadge';
 import SectionTitle from '../../components/ui/SectionTitle';
 
 function getStatusIcon(status) {
   switch (status) {
     case 'completed':
+    case 'finished':
       return <Trophy className="w-4 h-4 text-yellow-500" />;
     case 'live':
       return <Swords className="w-4 h-4 text-red-500" />;
+    case 'walkover':
+      return <AlertTriangle className="w-4 h-4 text-orange-400" />;
     default:
       return <Clock className="w-4 h-4 text-gray-500" />;
   }
@@ -57,13 +62,18 @@ export default function MatchesPanel() {
         </HudCard>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {matches.map((match) => (
+          {matches.map((match) => {
+            const discipline = getDisciplineById(match.disciplineId);
+            return (
             <HudCard key={match.id}>
               {/* Match Header */}
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2 flex-wrap">
                   {getStatusIcon(match.status)}
                   <span className="text-sm text-gray-400">Ronda {match.round}</span>
+                  {discipline && (
+                    <GameBadge name={discipline.name} slug={discipline.slug} className="!py-0.5 !px-2 !text-xs" />
+                  )}
                 </div>
                 <StatusBadge status={match.status} />
               </div>
@@ -129,7 +139,8 @@ export default function MatchesPanel() {
                 </div>
               )}
             </HudCard>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

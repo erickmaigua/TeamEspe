@@ -28,7 +28,7 @@ describe('generateCSV', () => {
     const headers = ['Name', 'Score'];
     const rows = [['Alice', 10], ['Bob', 20]];
     const csv = generateCSV(headers, rows);
-    const lines = csv.split('\n');
+    const lines = csv.split(/\r?\n/);
     expect(lines[0]).toBe('Name,Score');
     expect(lines[1]).toBe('Alice,10');
     expect(lines[2]).toBe('Bob,20');

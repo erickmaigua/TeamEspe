@@ -70,3 +70,24 @@ export const treasuryFilterSchema = z.object({
   dateFrom: z.string().optional(),
   dateTo: z.string().optional(),
 }).strict();
+
+const isSafeHttpsUrl = (val) => {
+  if (val === '') return true;
+  try {
+    const parsed = new URL(val);
+    return parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+export const publicSettingsSchema = z.object({
+  comparsasFormUrl: z.string()
+    .trim()
+    .refine(isSafeHttpsUrl, {
+      message: 'El enlace de Google Forms debe ser una URL válida con https://',
+    }),
+  comparsasDate: safeString(120).optional(),
+  comparsasLocation: safeString(120).optional(),
+  comparsasActive: z.boolean().optional(),
+}).strict();

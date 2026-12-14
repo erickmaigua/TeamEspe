@@ -56,7 +56,8 @@ export default function RegisterPage() {
 
   function handleChange(e) {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const normalizedValue = name === 'universityId' ? value.toUpperCase() : value;
+    setFormData((prev) => ({ ...prev, [name]: normalizedValue }));
     setErrors((prev) => ({ ...prev, [name]: undefined }));
     setFirebaseError('');
   }
@@ -135,7 +136,7 @@ export default function RegisterPage() {
   ];
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-hud-bg px-4 py-12">
+    <div className="py-8 flex items-center justify-center px-4">
       {/* Background decorations */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-0 w-full h-1 bg-hud-accent opacity-60" />
@@ -152,7 +153,7 @@ export default function RegisterPage() {
           <div className="inline-flex items-center gap-3 mb-4">
             <Gamepad2 size={36} className="text-hud-accent" />
             <span className="text-3xl font-bold uppercase tracking-widest text-hud-text">
-              ESPE Gaming
+              Club Team ESPE
             </span>
           </div>
           <div className="h-px w-full bg-gradient-to-r from-transparent via-hud-accent to-transparent" />

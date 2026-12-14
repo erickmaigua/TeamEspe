@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Trophy, Swords, AlertTriangle, ChevronRight, Loader2 } from 'lucide-react';
+import { Swords, AlertTriangle, ChevronRight, Loader2 } from 'lucide-react';
 import { matchResultSchema } from '../../schemas';
 import { generateBracket, determineBo3Winner } from '../../lib/brackets';
+import { DISCIPLINES } from '../../config/clubData';
 import HudCard from '../../components/ui/HudCard';
 import DiagonalButton from '../../components/ui/DiagonalButton';
 import StatusBadge from '../../components/ui/StatusBadge';
@@ -12,34 +13,27 @@ import { where } from 'firebase/firestore';
 import { getApprovedRegistrations, createMatch, updateMatchResult, updateMatchPlayers, deleteMatchesByDiscipline } from '../../firebase/services';
 import { useAuth } from '../auth/useAuth';
 
-const DISCIPLINES = [
-  { id: 'clash-royale', name: 'Clash Royale', slug: 'clash-royale' },
-  { id: 'fortnite', name: 'Fortnite', slug: 'fortnite' },
-  { id: 'minecraft', name: 'Minecraft', slug: 'minecraft' },
-  { id: 'league-of-legends', name: 'League of Legends', slug: 'league-of-legends' },
-  { id: 'dragon-ball', name: 'Dragon Ball Sparking Zero', slug: 'dragon-ball' },
-  { id: 'fifa-26', name: 'FIFA 26', slug: 'fifa-26' },
-  { id: 'mortal-kombat', name: 'Mortal Kombat', slug: 'mortal-kombat' },
-];
+const INITIAL_SCORES = {
+  game1A: 0, game1B: 0,
+  game2A: 0, game2B: 0,
+  game3A: 0, game3B: 0,
+};
 
 export default function BracketManager() {
   const { isAdmin } = useAuth();
   const [selectedDiscipline, setSelectedDiscipline] = useState('');
-  const [message, setMessage] = useState('');
+  const [statusMsg, setStatusMsg] = useState({ type: '', text: '' });
   const [isGenerating, setIsGenerating] = useState(false);
   const [formErrors, setFormErrors] = useState({});
   const [editingMatch, setEditingMatch] = useState(null);
   const [scheduledTime, setScheduledTime] = useState('');
-  const [gameScores, setGameScores] = useState({
-    game1A: 0, game1B: 0,
-    game2A: 0, game2B: 0,
-    game3A: 0, game3B: 0,
-  });
+  const [gameScores, setGameScores] = useState(INITIAL_SCORES);
 
-  // Real-time listener for matches of the selected discipline
-  const { data: dbMatches, loading } = useCollection('matches', [
-    where('disciplineId', '==', selectedDiscipline)
-  ]);
+  // Real-time listener only when a discipline is selected
+  const { data: dbMatches, loading } = useCollection(
+    selectedDiscipline ? 'matches' : null,
+    selectedDiscipline ? [where('disciplineId', '==', selectedDiscipline)] : []
+  );
 
   const matches = [...(dbMatches || [])].sort((a, b) => {
     if (a.round !== b.round) return a.round - b.round;
@@ -48,39 +42,34 @@ export default function BracketManager() {
 
   async function handleGenerate() {
     if (!selectedDiscipline) {
-      setMessage('Seleccione una disciplina primero.');
+      setStatusMsg({ type: 'error', text: 'Seleccione una disciplina primero.' });
       return;
     }
-    
+
     if (matches.length > 0) {
-      setMessage('Error: El bracket ya ha sido generado para esta disciplina.');
+      setStatusMsg({ type: 'error', text: 'Error: El bracket ya ha sido generado para esta disciplina.' });
       return;
     }
 
     try {
       setIsGenerating(true);
-      setMessage('Generando brackets...');
+      setStatusMsg({ type: 'info', text: 'Generando brackets...' });
       const registrations = await getApprovedRegistrations(selectedDiscipline);
 
-
-
       if (registrations.length < 2) {
-        setMessage('Error: Se requieren al menos 2 inscritos aprobados para generar llaves.');
+        setStatusMsg({ type: 'error', text: 'Error: Se requieren al menos 2 inscritos aprobados para generar llaves.' });
         setIsGenerating(false);
         return;
       }
 
-      // Map registrations to player format
-      // Adapt to LoL (1v1 or 5v5): Use teamName if available, otherwise playerNick
       const players = registrations.map(reg => ({
-        id: reg.userId, // Using userId as the player ID for the bracket logic
+        id: reg.userId,
         nick: reg.playerNick,
         name: reg.teamName ? `${reg.playerNick} (${reg.teamName})` : reg.playerNick
       }));
 
       const generatedMatches = generateBracket(players);
 
-      // Save each match to Firestore
       for (const m of generatedMatches) {
         await createMatch({
           disciplineId: selectedDiscipline,
@@ -98,31 +87,29 @@ export default function BracketManager() {
         });
       }
 
-      setMessage('Bracket generado exitosamente.');
+      setStatusMsg({ type: 'success', text: 'Bracket generado exitosamente.' });
     } catch (err) {
       console.error(err);
-      setMessage('Error al generar el bracket.');
+      setStatusMsg({ type: 'error', text: 'Error al generar el bracket.' });
     } finally {
       setIsGenerating(false);
     }
   }
 
-
-
   async function handleDeleteMatches() {
     if (!selectedDiscipline) return;
-    if (!window.confirm('¿Estas seguro de que deseas eliminar TODOS los brackets generados para esta disciplina? Esta accion no se puede deshacer.')) {
+    if (!window.confirm('¿Estás seguro de que deseas eliminar TODOS los brackets generados para esta disciplina? Esta acción no se puede deshacer.')) {
       return;
     }
 
     try {
       setIsGenerating(true);
-      setMessage('Eliminando brackets...');
+      setStatusMsg({ type: 'info', text: 'Eliminando brackets...' });
       await deleteMatchesByDiscipline(selectedDiscipline);
-      setMessage('Brackets eliminados exitosamente. Ahora puedes volver a generar el sorteo.');
+      setStatusMsg({ type: 'success', text: 'Brackets eliminados exitosamente. Ahora puedes volver a generar el sorteo.' });
     } catch (err) {
       console.error(err);
-      setMessage('Error al eliminar los brackets.');
+      setStatusMsg({ type: 'error', text: 'Error al eliminar los brackets.' });
     } finally {
       setIsGenerating(false);
     }
@@ -130,7 +117,23 @@ export default function BracketManager() {
 
   function handleScoreChange(e) {
     const { name, value } = e.target;
-    setGameScores((prev) => ({ ...prev, [name]: parseInt(value, 10) || 0 }));
+    const parsed = parseInt(value, 10);
+    setGameScores((prev) => ({ ...prev, [name]: Number.isNaN(parsed) ? 0 : Math.max(0, parsed) }));
+  }
+
+  function openEditMatch(match) {
+    setEditingMatch(match.id);
+    setScheduledTime(match.scheduledTime || '');
+    setFormErrors({});
+    const games = match.bo3Games || [];
+    setGameScores({
+      game1A: games[0]?.playerAScore ?? 0,
+      game1B: games[0]?.playerBScore ?? 0,
+      game2A: games[1]?.playerAScore ?? 0,
+      game2B: games[1]?.playerBScore ?? 0,
+      game3A: games[2]?.playerAScore ?? 0,
+      game3B: games[2]?.playerBScore ?? 0,
+    });
   }
 
   async function advanceWinnerInDb(winnerId, currentMatch) {
@@ -161,7 +164,7 @@ export default function BracketManager() {
 
   async function handleSubmitResult(matchId) {
     setFormErrors({});
-    setMessage('');
+    setStatusMsg({ type: '', text: '' });
 
     const games = [
       { playerAScore: gameScores.game1A, playerBScore: gameScores.game1B },
@@ -172,7 +175,6 @@ export default function BracketManager() {
     const match = matches.find((m) => m.id === matchId);
     if (!match) return;
 
-    // Use our bo3 logic
     const bo3WinnerObject = determineBo3Winner(games);
     let winnerId = null;
     if (bo3WinnerObject) {
@@ -199,7 +201,7 @@ export default function BracketManager() {
         fieldErrors[field] = issue.message;
       }
       setFormErrors(fieldErrors);
-      setMessage('Error de validacion en los resultados.');
+      setStatusMsg({ type: 'error', text: 'Error de validación en los resultados.' });
       return;
     }
 
@@ -209,18 +211,23 @@ export default function BracketManager() {
         await advanceWinnerInDb(winnerId, match);
       }
       setEditingMatch(null);
-      setGameScores({ game1A: 0, game1B: 0, game2A: 0, game2B: 0, game3A: 0, game3B: 0 });
-      setMessage(winnerId ? 'Resultado registrado y ganador avanzado en la base de datos.' : 'Puntajes actualizados.');
+      setGameScores(INITIAL_SCORES);
+      setStatusMsg({
+        type: 'success',
+        text: winnerId
+          ? 'Resultado registrado y ganador avanzado en la base de datos.'
+          : 'Puntajes y horario actualizados.',
+      });
     } catch (err) {
       console.error(err);
-      setMessage('Error al guardar el resultado en la base de datos.');
+      setStatusMsg({ type: 'error', text: 'Error al guardar el resultado en la base de datos.' });
     }
   }
 
   async function handleWalkover(matchId, winnerId) {
     const match = matches.find(m => m.id === matchId);
     if (!match) return;
-    
+
     try {
       const resultData = {
         playerAScore: match.playerAId === winnerId ? 2 : 0,
@@ -228,13 +235,13 @@ export default function BracketManager() {
         status: 'completed',
         winnerId: winnerId
       };
-      
+
       await updateMatchResult(matchId, resultData);
       await advanceWinnerInDb(winnerId, match);
-      setMessage('W.O. registrado y ganador avanzado en la base de datos.');
+      setStatusMsg({ type: 'success', text: 'W.O. registrado y ganador avanzado en la base de datos.' });
     } catch (err) {
       console.error(err);
-      setMessage('Error al registrar W.O.');
+      setStatusMsg({ type: 'error', text: 'Error al registrar W.O.' });
     }
   }
 
@@ -242,18 +249,20 @@ export default function BracketManager() {
   const rounds = [...new Set(matches.map((m) => m.round))].sort((a, b) => a - b);
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 p-4 md:p-8">
+    <div className="space-y-6 text-gray-100">
       <SectionTitle>Administración de Brackets</SectionTitle>
 
-      {message && (
+      {statusMsg.text && (
         <div
           className={`mb-4 p-3 border text-sm ${
-            message.includes('Error')
+            statusMsg.type === 'error'
               ? 'border-red-500/50 bg-red-500/10 text-red-400'
-              : 'border-green-500/50 bg-green-500/10 text-green-400'
+              : statusMsg.type === 'info'
+                ? 'border-blue-500/50 bg-blue-500/10 text-blue-300'
+                : 'border-green-500/50 bg-green-500/10 text-green-400'
           }`}
         >
-          {message}
+          {statusMsg.text}
         </div>
       )}
 
@@ -293,7 +302,7 @@ export default function BracketManager() {
       {/* Discipline Badge */}
       {discipline && (
         <div className="mb-4">
-          <GameBadge name={discipline.name} />
+          <GameBadge name={discipline.name} slug={discipline.slug} />
         </div>
       )}
 
@@ -310,10 +319,10 @@ export default function BracketManager() {
               return (
                 <div key={round} className="flex flex-col gap-4 min-w-64">
                   <h4 className="text-sm font-semibold text-red-400 uppercase tracking-wider text-center mb-2">
-                    {round === 1
-                      ? 'Ronda 1'
-                      : round === rounds.length
-                        ? 'Final'
+                    {rounds.length > 1 && round === rounds.length
+                      ? 'Final'
+                      : rounds.length > 2 && round === rounds.length - 1
+                        ? 'Semifinal'
                         : `Ronda ${round}`}
                   </h4>
                   {roundMatches.map((match) => (
@@ -421,21 +430,21 @@ export default function BracketManager() {
                                   Confirmar
                                 </button>
                                 <button
-                                  onClick={() => setEditingMatch(null)}
-                                  className="px-2 py-1 bg-gray-700/50 border border-gray-600 text-gray-400 text-xs hover:bg-gray-700 transition-colors"
+                                  onClick={() => {
+                                    setEditingMatch(null);
+                                    setFormErrors({});
+                                  }}
+                                  className="px-2 py-1 bg-gray-700/50 border border-gray-600 text-gray-400 text-xs hover:bg-gray-700 transition-colors cursor-pointer"
                                 >
                                   Cancelar
                                 </button>
                               </div>
                             </div>
                           ) : (
-                            <div className="flex gap-2">
+                            <div className="flex gap-2 flex-wrap">
                               <button
-                                onClick={() => {
-                                  setEditingMatch(match.id);
-                                  setScheduledTime(match.scheduledTime || '');
-                                }}
-                                className="flex items-center gap-1 px-2 py-1 bg-blue-600/20 border border-blue-500/50 text-blue-400 text-xs hover:bg-blue-600/40 transition-colors"
+                                onClick={() => openEditMatch(match)}
+                                className="flex items-center gap-1 px-2 py-1 bg-blue-600/20 border border-blue-500/50 text-blue-400 text-xs hover:bg-blue-600/40 transition-colors cursor-pointer"
                               >
                                 <Swords className="w-3 h-3" />
                                 {match.playerAId && match.playerBId ? 'Registrar / Programar' : 'Programar Horario'}

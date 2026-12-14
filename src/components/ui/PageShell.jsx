@@ -1,58 +1,42 @@
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Home, LogOut } from 'lucide-react';
-import { useAuth } from '../../features/auth/useAuth';
+import { ArrowLeft } from 'lucide-react';
 
 export default function PageShell({ title, children, showBack = false }) {
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
-
-  const handleLogout = async () => {
-    await logout();
-    navigate('/');
-  };
 
   return (
-    <div className="min-h-screen bg-hud-bg">
-      {/* Top Global Nav */}
-      <nav className="border-b border-hud-border bg-hud-surface/50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 text-hud-text-secondary hover:text-hud-accent transition-colors">
-            <Home size={16} />
-            <span className="text-sm font-bold uppercase tracking-wider">Inicio</span>
+    <div className="club-home relative min-h-screen overflow-hidden bg-[#07111c] text-white">
+      <nav className="relative z-20 border-b border-white/10 bg-[#07111c]/85 backdrop-blur-xl">
+        <div className="mx-auto flex h-20 max-w-7xl items-center px-5 sm:px-8">
+          <Link to="/" className="flex items-center gap-3">
+            <img src="/team-espe-logo.png" alt="Logo Club Team ESPE" className="h-12 w-12 object-contain" />
+            <span>
+              <span className="block text-sm font-black uppercase tracking-[0.16em] sm:text-base">Club Team ESPE</span>
+              <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.2em] text-sky-300">
+                Santo Domingo
+              </span>
+            </span>
           </Link>
-          {user && (
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 text-hud-text-secondary hover:text-hud-error transition-colors cursor-pointer"
-            >
-              <LogOut size={16} />
-              <span className="text-sm font-bold uppercase tracking-wider">Cerrar Sesion</span>
-            </button>
-          )}
         </div>
       </nav>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Header */}
-        <div className="flex items-center gap-4 mb-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-12">
+        <div className="mb-8 flex items-center gap-4">
           {showBack && (
             <button
+              type="button"
               onClick={() => navigate(-1)}
-              className="flex items-center gap-2 text-hud-text-secondary hover:text-hud-accent transition-colors cursor-pointer"
+              className="rounded-full border border-white/15 p-2 text-white/70 transition hover:border-sky-300/50 hover:text-sky-200"
               aria-label="Volver"
             >
               <ArrowLeft size={20} />
             </button>
           )}
-          <div className="flex items-center gap-3">
-            <div className="w-1 h-8 bg-hud-accent" />
-            <h1 className="text-2xl font-bold uppercase tracking-wider text-hud-text">
-              {title}
-            </h1>
-          </div>
+          <h1 className="border-l-2 border-sky-300 pl-4 text-2xl font-black uppercase tracking-wider sm:text-3xl">
+            {title}
+          </h1>
         </div>
 
-        {/* Content */}
         <main>{children}</main>
       </div>
     </div>

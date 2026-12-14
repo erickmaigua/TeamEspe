@@ -21,6 +21,7 @@ import {
   paymentApprovalSchema,
   matchResultSchema,
   treasuryFilterSchema,
+  publicSettingsSchema,
 } from '../schemas';
 
 // ---------------------------------------------------------------------------
@@ -344,6 +345,23 @@ export async function createTreasuryEntry(data) {
 export async function getPublicSettings() {
   const snap = await getDoc(doc(db, 'settings', 'public'));
   return snap.exists() ? snap.data() : null;
+}
+
+/**
+ * Update public settings document in Firestore (admin action).
+ * @param {object} data - Public settings fields validated with Zod.
+ * @returns {Promise<void>}
+ */
+export async function savePublicSettings(data) {
+  const parsed = publicSettingsSchema.parse(data);
+  await setDoc(
+    doc(db, 'settings', 'public'),
+    {
+      ...parsed,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true }
+  );
 }
 
 /**

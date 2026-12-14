@@ -1,83 +1,36 @@
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import { AuthProvider } from '../features/auth/useAuth';
-import ProtectedRoute from '../components/ProtectedRoute';
-import AdminRoute from '../components/AdminRoute';
-import JudgeRoute from '../components/JudgeRoute';
-import PageShell from '../components/ui/PageShell';
-
-// Pages & Features
+import { Suspense, lazy } from 'react';
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
 import LandingPage from '../pages/LandingPage';
-import LoginPage from '../features/auth/LoginPage';
-import RegisterPage from '../features/auth/RegisterPage';
-import ParticipantDashboard from '../features/dashboard/ParticipantDashboard';
-import RegistrationsPanel from '../features/dashboard/RegistrationsPanel';
-import MatchesPanel from '../features/dashboard/MatchesPanel';
-import AdminDashboard from '../features/admin/AdminDashboard';
-import PaymentsManager from '../features/admin/PaymentsManager';
-import UserRolesManager from '../features/admin/UserRolesManager';
-import BracketManager from '../features/tournament/BracketManager';
-import TreasuryPanel from '../features/treasury/TreasuryPanel';
-import BracketsPage from '../pages/BracketsPage';
+
+const ComparsasPage = lazy(() => import('../pages/ComparsasPage'));
+
+function RouteLoader() {
+  return (
+    <div className="flex min-h-[60vh] items-center justify-center bg-[#07111c]">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-sky-300 border-t-transparent" />
+    </div>
+  );
+}
+
+function withSuspense(node) {
+  return <Suspense fallback={<RouteLoader />}>{node}</Suspense>;
+}
 
 const router = createBrowserRouter([
   {
     path: '/',
-    element: <LandingPage />
+    element: <LandingPage />,
   },
   {
-    path: '/login',
-    element: <PageShell title="Iniciar Sesión" showBack><LoginPage /></PageShell>
+    path: '/comparsas',
+    element: withSuspense(<ComparsasPage />),
   },
   {
-    path: '/register',
-    element: <PageShell title="Registro de Jugador" showBack><RegisterPage /></PageShell>
-  },
-  {
-    path: '/brackets',
-    element: <BracketsPage />
-  },
-  {
-    path: '/dashboard',
-    element: <ProtectedRoute><PageShell title="Panel del Jugador"><ParticipantDashboard /></PageShell></ProtectedRoute>
-  },
-  {
-    path: '/dashboard/registrations',
-    element: <ProtectedRoute><PageShell title="Mis Inscripciones" showBack><RegistrationsPanel /></PageShell></ProtectedRoute>
-  },
-  {
-    path: '/dashboard/matches',
-    element: <ProtectedRoute><PageShell title="Mis Partidas" showBack><MatchesPanel /></PageShell></ProtectedRoute>
-  },
-  {
-    path: '/admin',
-    element: <AdminRoute><PageShell title="Panel de Administración"><AdminDashboard /></PageShell></AdminRoute>
-  },
-  {
-    path: '/admin/payments',
-    element: <AdminRoute><PageShell title="Gestión de Pagos" showBack><PaymentsManager /></PageShell></AdminRoute>
-  },
-  {
-    path: '/admin/roles',
-    element: <AdminRoute><PageShell title="Gestión de Roles" showBack><UserRolesManager /></PageShell></AdminRoute>
-  },
-  {
-    path: '/admin/brackets',
-    element: <AdminRoute><PageShell title="Gestor de Brackets" showBack><BracketManager /></PageShell></AdminRoute>
-  },
-  {
-    path: '/juez',
-    element: <JudgeRoute><PageShell title="Panel de Juez" showBack><BracketManager /></PageShell></JudgeRoute>
-  },
-  {
-    path: '/admin/treasury',
-    element: <AdminRoute><PageShell title="Tesorería" showBack><TreasuryPanel /></PageShell></AdminRoute>
+    path: '*',
+    element: <Navigate to="/" replace />,
   },
 ]);
 
 export default function AppRouter() {
-  return (
-    <AuthProvider>
-      <RouterProvider router={router} />
-    </AuthProvider>
-  );
+  return <RouterProvider router={router} />;
 }

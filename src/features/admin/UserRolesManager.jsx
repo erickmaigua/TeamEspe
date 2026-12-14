@@ -10,7 +10,7 @@ export default function UserRolesManager() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [updatingId, setUpdatingId] = useState(null);
-  const [message, setMessage] = useState('');
+  const [statusMsg, setStatusMsg] = useState({ type: '', text: '' });
 
   useEffect(() => {
     fetchUsers();
@@ -20,14 +20,14 @@ export default function UserRolesManager() {
     try {
       setLoading(true);
       const snapshot = await getDocs(collection(db, 'users'));
-      const usersData = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
+      const usersData = snapshot.docs.map(docSnap => ({
+        id: docSnap.id,
+        ...docSnap.data()
       }));
       setUsers(usersData);
     } catch (err) {
       console.error(err);
-      setMessage('Error al cargar usuarios.');
+      setStatusMsg({ type: 'error', text: 'Error al cargar usuarios.' });
     } finally {
       setLoading(false);
     }
@@ -47,29 +47,34 @@ export default function UserRolesManager() {
         u.id === userId ? { ...u, role: newRole, roleVisible: newRole } : u
       ));
       
-      setMessage('Rol actualizado correctamente.');
-      setTimeout(() => setMessage(''), 3000);
+      setStatusMsg({ type: 'success', text: 'Rol actualizado correctamente.' });
+      setTimeout(() => setStatusMsg({ type: '', text: '' }), 3000);
     } catch (err) {
       console.error(err);
-      setMessage('Error al actualizar rol.');
+      setStatusMsg({ type: 'error', text: 'Error al actualizar rol.' });
     } finally {
       setUpdatingId(null);
     }
   }
 
-  const filteredUsers = users.filter(u => 
-    (u.displayName?.toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (u.email?.toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (u.playerNick?.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  const filteredUsers = users.filter(u => {
+    const term = searchTerm.toLowerCase();
+    return (
+      (u.displayName?.toLowerCase().includes(term)) ||
+      (u.email?.toLowerCase().includes(term)) ||
+      (u.nick?.toLowerCase().includes(term)) ||
+      (u.playerNick?.toLowerCase().includes(term)) ||
+      (u.universityId?.toLowerCase().includes(term))
+    );
+  });
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 p-4 md:p-8">
+    <div className="space-y-6 text-gray-100">
       <SectionTitle>Gestión de Roles</SectionTitle>
       
-      {message && (
-        <div className={`mb-6 p-3 border text-sm ${message.includes('Error') ? 'border-red-500/50 bg-red-500/10 text-red-400' : 'border-green-500/50 bg-green-500/10 text-green-400'}`}>
-          {message}
+      {statusMsg.text && (
+        <div className={`mb-6 p-3 border text-sm ${statusMsg.type === 'error' ? 'border-red-500/50 bg-red-500/10 text-red-400' : 'border-green-500/50 bg-green-500/10 text-green-400'}`}>
+          {statusMsg.text}
         </div>
       )}
 
@@ -104,8 +109,17 @@ export default function UserRolesManager() {
                 </div>
               </div>
               
-              <div className="text-sm mb-4">
-                <span className="text-gray-500">Nick:</span> <span className="text-gray-200">{u.playerNick || 'N/A'}</span>
+              <div className="text-sm mb-4 space-y-1">
+                <div>
+                  <span className="text-gray-500">Nick:</span>{' '}
+                  <span className="text-gray-200">{u.nick || u.playerNick || 'Sin nick'}</span>
+                </div>
+                {u.universityId && (
+                  <div className="text-xs">
+                    <span className="text-gray-500">ID ESPE:</span>{' '}
+                    <span className="text-gray-300 font-mono">{u.universityId}</span>
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center gap-2">

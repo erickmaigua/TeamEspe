@@ -3,7 +3,7 @@ import { doc, getDoc, collection, query, where, getCountFromServer } from 'fireb
 import { Users, Gamepad2, CreditCard, Swords, Edit } from 'lucide-react';
 import { db } from '../../firebase/client';
 import { useAuth } from '../auth/useAuth';
-import { updateUserProfile } from '../../firebase/services';
+import { updateUserProfile, getMatchesByUser } from '../../firebase/services';
 import { userProfileSchema } from '../../schemas';
 import HudCard from '../../components/ui/HudCard';
 import StatCard from '../../components/ui/StatCard';
@@ -67,15 +67,22 @@ export default function ParticipantDashboard() {
         
         const pendingQuery = query(collection(db, 'registrations'), where('userId', '==', user.uid), where('paymentStatus', '==', 'pending'));
         const pendingSnap = await getCountFromServer(pendingQuery);
-        
-        // Matches are harder since we need OR conditions. Since this is a simple dashboard, we can query both sides or ignore upcomingMatches for now.
-        // I will set upcomingMatches to 0 to avoid complex indexes.
-        
+
+        let upcomingMatches = 0;
+        try {
+          const userMatches = await getMatchesByUser(user.uid);
+          upcomingMatches = userMatches.filter(
+            (m) => m.status === 'scheduled' || m.status === 'live'
+          ).length;
+        } catch {
+          upcomingMatches = 0;
+        }
+
         setStats({
           totalInscriptions: totalSnap.data().count,
           approvedPayments: approvedSnap.data().count,
           pendingPayments: pendingSnap.data().count,
-          upcomingMatches: 0,
+          upcomingMatches,
         });
       } catch (err) {
         console.error("Error loading stats:", err);
@@ -123,7 +130,7 @@ export default function ParticipantDashboard() {
   const playerName = profileData.displayName || user?.displayName || (isAdmin ? 'Administrador' : 'Jugador');
 
   return (
-    <div className="min-h-screen bg-gray-950 text-gray-100 p-4 md:p-8">
+    <div className="space-y-6 text-gray-100">
       {/* Welcome Header */}
       <div className="mb-8">
         <SectionTitle>Panel del Participante</SectionTitle>
@@ -213,8 +220,9 @@ export default function ParticipantDashboard() {
           </h3>
           <form onSubmit={handleProfileSubmit} className="space-y-4 max-w-md">
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Nombre Completo</label>
+              <label htmlFor="profile-displayName" className="block text-sm text-gray-400 mb-1">Nombre Completo</label>
               <input
+                id="profile-displayName"
                 type="text"
                 name="displayName"
                 value={profileData.displayName}
@@ -227,8 +235,9 @@ export default function ParticipantDashboard() {
               )}
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Nick de Jugador</label>
+              <label htmlFor="profile-nick" className="block text-sm text-gray-400 mb-1">Nick de Jugador</label>
               <input
+                id="profile-nick"
                 type="text"
                 name="nick"
                 value={profileData.nick}
@@ -241,8 +250,9 @@ export default function ParticipantDashboard() {
               )}
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1">Nombre del Equipo</label>
+              <label htmlFor="profile-teamName" className="block text-sm text-gray-400 mb-1">Nombre del Equipo</label>
               <input
+                id="profile-teamName"
                 type="text"
                 name="teamName"
                 value={profileData.teamName}

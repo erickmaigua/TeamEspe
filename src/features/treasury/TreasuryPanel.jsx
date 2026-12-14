@@ -4,25 +4,14 @@ import { db } from '../../firebase/client';
 import { deleteRegistration } from '../../firebase/services';
 import { calculateRevenueByDiscipline, getPaymentStats } from '../../lib/treasury';
 import { exportPlayersCSV, exportRevenueCSV } from '../../lib/csv';
+import { DISCIPLINES } from '../../config/clubData';
 import HudCard from '../../components/ui/HudCard';
 import StatCard from '../../components/ui/StatCard';
 import DiagonalButton from '../../components/ui/DiagonalButton';
 import StatusBadge from '../../components/ui/StatusBadge';
 import SectionTitle from '../../components/ui/SectionTitle';
 import GameBadge from '../../components/ui/GameBadge';
-import { DollarSign, Download, Filter, BarChart3, Users, Trash2 } from 'lucide-react';
-
-
-
-const SEED_DISCIPLINES = [
-  { id: 'clash-royale', name: 'Clash Royale', slug: 'clash-royale' },
-  { id: 'fortnite', name: 'Fortnite', slug: 'fortnite' },
-  { id: 'minecraft', name: 'Minecraft', slug: 'minecraft' },
-  { id: 'league-of-legends', name: 'League of Legends', slug: 'league-of-legends' },
-  { id: 'dragon-ball', name: 'Dragon Ball Sparking Zero', slug: 'dragon-ball' },
-  { id: 'fifa-26', name: 'FIFA 26', slug: 'fifa-26' },
-  { id: 'mortal-kombat', name: 'Mortal Kombat', slug: 'mortal-kombat' },
-];
+import { DollarSign, Download, Filter, BarChart3, Users, Trash2, CheckCircle2, XCircle, Clock } from 'lucide-react';
 
 export default function TreasuryPanel() {
   const [registrations, setRegistrations] = useState([]);
@@ -52,15 +41,15 @@ export default function TreasuryPanel() {
   }, [filterDiscipline, filterStatus, registrations]);
 
   const stats = getPaymentStats(registrations);
-  const revenueByDiscipline = calculateRevenueByDiscipline(registrations, SEED_DISCIPLINES);
+  const revenueByDiscipline = calculateRevenueByDiscipline(registrations, DISCIPLINES);
   const totalRevenue = revenueByDiscipline.reduce((sum, item) => sum + item.total, 0);
 
   const handleExportPlayers = () => {
-    exportPlayersCSV(registrations, SEED_DISCIPLINES);
+    exportPlayersCSV(registrations, DISCIPLINES);
   };
 
   const handleExportRevenue = () => {
-    exportRevenueCSV(registrations, SEED_DISCIPLINES);
+    exportRevenueCSV(registrations, DISCIPLINES);
   };
 
   const handleDelete = async (registrationId) => {
@@ -95,19 +84,19 @@ export default function TreasuryPanel() {
         <StatCard
           label="Pagos Aprobados"
           value={stats.approved}
-          icon={CheckCircleIcon}
+          icon={CheckCircle2}
           variant="success"
         />
         <StatCard
           label="Pagos Pendientes"
           value={stats.pending}
-          icon={ClockIcon}
+          icon={Clock}
           variant="accent"
         />
         <StatCard
           label="Pagos Rechazados"
           value={stats.rejected}
-          icon={XCircleIcon}
+          icon={XCircle}
           variant="error"
         />
       </div>
@@ -128,7 +117,7 @@ export default function TreasuryPanel() {
                   className="bg-hud-bg border border-hud-border rounded px-3 py-2 text-sm focus:border-hud-accent focus:outline-none"
                 >
                   <option value="">Todas las disciplinas</option>
-                  {SEED_DISCIPLINES.map(d => (
+                  {DISCIPLINES.map(d => (
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}
                 </select>
@@ -158,7 +147,7 @@ export default function TreasuryPanel() {
                 </thead>
                 <tbody className="text-sm">
                   {filteredRegistrations.map((reg) => {
-                    const discipline = SEED_DISCIPLINES.find(d => d.id === reg.disciplineId);
+                    const discipline = DISCIPLINES.find(d => d.id === reg.disciplineId);
                     return (
                       <tr key={reg.id} className="border-b border-hud-border/50 hover:bg-hud-bg/50 transition-colors">
                         <td className="py-3 px-4">
@@ -246,15 +235,4 @@ export default function TreasuryPanel() {
       </div>
     </div>
   );
-}
-
-// Temporary icons for StatCard (since we didn't import them from lucide-react above)
-function CheckCircleIcon(props) {
-  return <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>;
-}
-function XCircleIcon(props) {
-  return <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>;
-}
-function ClockIcon(props) {
-  return <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>;
 }
