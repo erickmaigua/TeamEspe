@@ -1,19 +1,23 @@
-import { Suspense, lazy } from 'react';
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, Link, Navigate, RouterProvider } from 'react-router-dom';
 import LandingPage from '../pages/LandingPage';
+import ComparsasPage from '../pages/ComparsasPage';
 
-const ComparsasPage = lazy(() => import('../pages/ComparsasPage'));
-
-function RouteLoader() {
+function ComparsasRouteError() {
   return (
-    <div className="flex min-h-[60vh] items-center justify-center bg-[#07111c]">
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-sky-300 border-t-transparent" />
-    </div>
+    <main role="alert" className="flex min-h-screen items-center justify-center bg-[#07111c] px-5 text-center text-white">
+      <div className="max-w-xl">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-sky-300">Club Team ESPE</p>
+        <h1 className="mt-4 text-3xl font-black sm:text-4xl">No pudimos cargar la página del concurso.</h1>
+        <p className="mt-4 text-slate-300">Intenta nuevamente o vuelve al inicio.</p>
+        <Link
+          to="/"
+          className="mt-7 inline-flex rounded-xl bg-sky-400 px-6 py-3 text-sm font-black uppercase tracking-wider text-[#07111c] transition hover:bg-sky-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-200"
+        >
+          Volver al inicio
+        </Link>
+      </div>
+    </main>
   );
-}
-
-function withSuspense(node) {
-  return <Suspense fallback={<RouteLoader />}>{node}</Suspense>;
 }
 
 const router = createBrowserRouter([
@@ -23,7 +27,8 @@ const router = createBrowserRouter([
   },
   {
     path: '/comparsas',
-    element: withSuspense(<ComparsasPage />),
+    element: <ComparsasPage />,
+    errorElement: <ComparsasRouteError />,
   },
   {
     path: '*',
