@@ -40,7 +40,10 @@ describe('LandingPage — Club Team ESPE', () => {
     ).toBeInTheDocument();
     expect(screen.getAllByText('Concurso de Coreografías de Fin de Año').length).toBeGreaterThan(0);
     expect(screen.getByText('Convocatoria por Confirmar')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /Ver Comparsas/i })).toHaveLength(2);
+    expect(screen.getAllByRole('link', { name: /Ver concurso/i })).toHaveLength(2);
+    expect(screen.getByRole('link', { name: 'Coreografías' })).toBeInTheDocument();
+    expect(screen.getByText(/hasta 25 estudiantes/i)).toBeInTheDocument();
+    expect(screen.getByText(/¡Es hasta hoy!/i)).toBeInTheDocument();
     expect(container.querySelectorAll('main > section')[1]).toHaveAttribute('id', 'comparsas');
     expect(screen.getByRole('link', { name: /Ver publicación en Facebook/i })).toHaveAttribute(
       'href',

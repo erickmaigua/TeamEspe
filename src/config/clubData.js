@@ -46,7 +46,7 @@ export const COMPARSAS_EVENT = {
     {
       title: 'Equipos',
       description:
-        'Participa con un equipo de máximo 10 integrantes. Cada presentación tendrá una duración de 5 minutos.',
+        'Participa con un equipo de hasta 25 estudiantes. Cada presentación tendrá una duración de 5 minutos.',
     },
     {
       title: 'Música',

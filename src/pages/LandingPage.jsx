@@ -69,7 +69,7 @@ export default function LandingPage() {
           </Link>
 
           <div className="hidden items-center gap-8 text-xs font-bold uppercase tracking-[0.16em] md:flex">
-            <a className="text-sky-300 transition hover:text-sky-200" href="#comparsas">Comparsas</a>
+            <a className="normal-case tracking-normal text-sky-300 transition hover:text-sky-200" href="#comparsas">Coreografías</a>
             <a className="text-white/70 transition hover:text-sky-300" href="#club">El club</a>
             <a className="text-white/70 transition hover:text-sky-300" href="#areas">Lo que hacemos</a>
             <a className="text-white/70 transition hover:text-sky-300" href="#trayectoria">Logros</a>
@@ -78,9 +78,10 @@ export default function LandingPage() {
 
           <a
             href="#comparsas"
-            className="hidden rounded-full bg-sky-400 px-5 py-2.5 text-xs font-black uppercase tracking-wider text-[#07111c] transition hover:bg-sky-300 md:inline-flex"
+            className="hidden items-center gap-2 rounded-xl border border-sky-200/30 bg-gradient-to-r from-sky-300 to-cyan-400 px-5 py-3 text-xs font-black uppercase tracking-wider text-[#07111c] shadow-lg shadow-sky-400/10 transition hover:-translate-y-0.5 hover:shadow-sky-400/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-200 md:inline-flex"
           >
-            Ver Comparsas
+            Ver concurso
+            <ArrowRight size={15} />
           </a>
 
           <button
@@ -97,7 +98,7 @@ export default function LandingPage() {
         {mobileMenuOpen && (
           <div className="border-t border-white/10 bg-[#07111c] px-5 py-5 md:hidden">
             <div className="mx-auto flex max-w-7xl flex-col gap-4 text-sm font-bold uppercase tracking-wider">
-              <a className="text-sky-300" href="#comparsas" onClick={closeMenu}>Comparsas</a>
+              <a className="normal-case tracking-normal text-sky-300" href="#comparsas" onClick={closeMenu}>Coreografías</a>
               <a href="#club" onClick={closeMenu}>El club</a>
               <a href="#areas" onClick={closeMenu}>Lo que hacemos</a>
               <a href="#trayectoria" onClick={closeMenu}>Logros</a>
@@ -128,10 +129,10 @@ export default function LandingPage() {
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <a
                 href="#comparsas"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-sky-400 px-7 py-4 text-sm font-black uppercase tracking-wider text-[#07111c] transition hover:bg-sky-300"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-sky-200/30 bg-gradient-to-r from-sky-300 to-cyan-400 px-7 py-4 text-sm font-black uppercase tracking-wider text-[#07111c] shadow-xl shadow-sky-400/10 transition hover:-translate-y-0.5 hover:shadow-sky-400/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-200"
               >
                 <Sparkles size={17} />
-                Ver Comparsas
+                Ver concurso
                 <ArrowRight size={17} />
               </a>
               <a

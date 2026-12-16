@@ -70,6 +70,30 @@ export default function ComparsasSection({ isStandalonePage = false }) {
           </p>
         </div>
 
+        <aside
+          aria-labelledby="comparsas-registration-notice"
+          className="mb-8 grid gap-6 rounded-2xl border-2 border-hud-gold/50 bg-gradient-to-r from-hud-gold/10 via-hud-surface to-hud-accent/10 p-6 shadow-[0_0_35px_rgba(56,189,248,0.12)] sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center"
+        >
+          <div>
+            <p className="mb-2 text-xs font-black uppercase tracking-[0.2em] text-hud-gold">
+              ¡Buenas noticias!
+            </p>
+            <h3 id="comparsas-registration-notice" className="text-2xl font-black uppercase tracking-tight text-hud-text sm:text-3xl">
+              Ampliamos la capacidad del concurso
+            </h3>
+            <p className="mt-2 text-base text-hud-text-secondary sm:text-lg">
+              Ahora cada equipo puede inscribir hasta <strong className="text-hud-gold">25 estudiantes</strong>.
+            </p>
+          </div>
+          <div className="rounded-xl border border-hud-accent/40 bg-hud-bg/70 px-5 py-4 text-center lg:min-w-64">
+            <p className="text-xs font-black uppercase tracking-widest text-hud-accent">
+              Último día para inscribirse
+            </p>
+            <p className="mt-1 text-lg font-black text-hud-text">¡Es hasta hoy!</p>
+            <p className="mt-1 text-sm text-hud-text-secondary">Miércoles 16 de diciembre de 2026</p>
+          </div>
+        </aside>
+
         {/* Main 2-column Event Card + Official Registration Box */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Left: Event Details & Steps */}
@@ -125,7 +149,7 @@ export default function ComparsasSection({ isStandalonePage = false }) {
                   <span className="text-xs font-bold uppercase tracking-wider">Cronograma</span>
                 </div>
                 <ul className="space-y-2 text-xs text-hud-text-secondary leading-relaxed">
-                  <li><strong className="text-hud-text">Cierre de inscripciones:</strong> miércoles 16 de diciembre de 2026.</li>
+                  <li><strong className="text-hud-text">Cierre de inscripciones:</strong> hoy, miércoles 16 de diciembre de 2026.</li>
                   <li><strong className="text-hud-text">Entrega de pista:</strong> un día antes del evento.</li>
                   <li><strong className="text-hud-text">Presentación:</strong> miércoles 23 de diciembre de 2026 a las 11:00 a. m.</li>
                 </ul>
